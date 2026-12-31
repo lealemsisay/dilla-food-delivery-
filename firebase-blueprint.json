@@ -1,0 +1,262 @@
+{
+  "databaseId": "ai-studio-android-swiftdro-c2e3ed50-031a-4fd5-9669-87beb93d9d4a",
+  "projectId": "gen-lang-client-0718525585",
+  "entities": {
+    "User": {
+      "collection": "users",
+      "description": "Authenticated user account and non-escalatable role record.",
+      "fields": {
+        "uid": "string (immutable, matches auth.uid)",
+        "email": "string (optional, immutable after create unless synced by auth)",
+        "displayName": "string (1..100 chars)",
+        "photoUrl": "string (optional, https URL <= 500 chars)",
+        "phone": "string (optional, <= 30 chars)",
+        "role": "string enum: CUSTOMER | RESTAURANT_OWNER | DELIVERY_RIDER | ADMINISTRATOR (client create locked to CUSTOMER)",
+        "accountStatus": "string enum (optional): ACTIVE | SUSPENDED (default ACTIVE; admin-only for non-admin accounts)",
+        "lastSyncedAt": "timestamp (optional, <= request.time)",
+        "createdAt": "timestamp (immutable, <= request.time)",
+        "updatedAt": "timestamp (<= request.time)"
+      }
+    },
+    "Admin": {
+      "collection": "admins",
+      "description": "Server-managed administrator grant markers. Clients cannot write.",
+      "fields": {
+        "grantedAt": "timestamp"
+      }
+    },
+    "Restaurant": {
+      "collection": "restaurants",
+      "description": "Food delivery partner restaurant catalog entries.",
+      "fields": {
+        "ownerId": "string (immutable)",
+        "name": "string (1..120 chars)",
+        "category": "string (1..40 chars)",
+        "tagline": "string (<= 240 chars)",
+        "imageUrl": "string (optional, <= 500 chars)",
+        "rating": "number (0..5)",
+        "etaMinutes": "int (1..180)",
+        "deliveryFeeCents": "int (0..50000)",
+        "open": "boolean",
+        "suspended": "boolean (optional, admin-managed; forces open=false when true)",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "MenuItem": {
+      "collection": "menuItems",
+      "description": "Menu item belonging to a restaurant.",
+      "fields": {
+        "restaurantId": "string (immutable)",
+        "ownerId": "string (immutable)",
+        "name": "string (1..120 chars)",
+        "description": "string (<= 300 chars)",
+        "priceCents": "int (0..500000)",
+        "imageUrl": "string (optional, <= 500 chars)",
+        "available": "boolean",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "Order": {
+      "collection": "orders",
+      "description": "Food or express parcel delivery order owned by a customer.",
+      "fields": {
+        "userId": "string (immutable, matches owner)",
+        "orderNumber": "string (immutable, 3..32 chars)",
+        "orderType": "string enum: FOOD | PARCEL (immutable)",
+        "vendorId": "string (optional, <= 128 chars)",
+        "restaurantOwnerId": "string (optional, immutable, verified against restaurants/{vendorId}.ownerId)",
+        "riderId": "string (optional, <= 128 chars)",
+        "riderStage": "string enum (optional): ASSIGNED | ACCEPTED | ARRIVED_AT_RESTAURANT | PICKED_UP | ON_THE_WAY | DELIVERED",
+        "pickupInstructions": "string (optional, <= 300 chars)",
+        "title": "string (1..140 chars)",
+        "subtitle": "string (<= 160 chars)",
+        "itemsSummary": "string (<= 1000 chars)",
+        "status": "string enum: CONFIRMED | PREPARING | PICKED_UP | DELIVERED | CANCELLED",
+        "statusStep": "int (0..3)",
+        "pickupLabel": "string (1..200 chars)",
+        "dropoffAddress": "string (1..260 chars)",
+        "dropoffInstructions": "string (<= 300 chars)",
+        "courierName": "string (<= 100 chars)",
+        "courierVehicle": "string (<= 100 chars)",
+        "subtotalCents": "int (0..10000000)",
+        "deliveryFeeCents": "int (0..500000)",
+        "serviceFeeCents": "int (0..500000)",
+        "discountCents": "int (0..500000)",
+        "tipCents": "int (0..500000)",
+        "totalCents": "int (0..10000000)",
+        "etaMinutes": "int (0..240)",
+        "userRating": "int (0..5)",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "OrderItem": {
+      "collection": "orderItems",
+      "description": "Line item linked to a parent order.",
+      "fields": {
+        "userId": "string (immutable)",
+        "orderId": "string (immutable)",
+        "itemId": "string (1..128 chars)",
+        "name": "string (1..140 chars)",
+        "unitPriceCents": "int (0..500000)",
+        "quantity": "int (1..50)",
+        "note": "string (optional, <= 240 chars)",
+        "createdAt": "timestamp (immutable)"
+      }
+    },
+    "Address": {
+      "collection": "addresses",
+      "description": "User saved delivery address.",
+      "fields": {
+        "userId": "string (immutable)",
+        "label": "string (1..60 chars)",
+        "street": "string (1..260 chars)",
+        "instructions": "string (<= 300 chars)",
+        "defaultAddress": "boolean",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "Favorite": {
+      "collection": "favorites",
+      "description": "User favorite restaurant link using deterministic ID {userId}_{vendorId}.",
+      "fields": {
+        "userId": "string (immutable)",
+        "vendorId": "string (immutable, 1..128 chars)",
+        "createdAt": "timestamp (immutable)"
+      }
+    },
+    "Parcel": {
+      "collection": "parcels",
+      "description": "Express parcel booking details linked to an order.",
+      "fields": {
+        "userId": "string (immutable)",
+        "orderId": "string (immutable)",
+        "pickupAddress": "string (1..260 chars)",
+        "dropoffAddress": "string (1..260 chars)",
+        "recipientName": "string (<= 100 chars)",
+        "packageNote": "string (<= 300 chars)",
+        "size": "string (1..40 chars)",
+        "speed": "string (1..40 chars)",
+        "priceCents": "int (0..1000000)",
+        "status": "string enum: CONFIRMED | PREPARING | PICKED_UP | DELIVERED | CANCELLED",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "Review": {
+      "collection": "reviews",
+      "description": "Customer rating and comment for a completed order or vendor.",
+      "fields": {
+        "userId": "string (immutable)",
+        "orderId": "string (immutable)",
+        "vendorId": "string (optional, <= 128 chars)",
+        "rating": "int (1..5)",
+        "comment": "string (optional, <= 500 chars)",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "Notification": {
+      "collection": "notifications",
+      "description": "User delivery status and account notifications (server-created).",
+      "fields": {
+        "userId": "string (immutable)",
+        "title": "string (1..140 chars)",
+        "body": "string (1..500 chars)",
+        "read": "boolean",
+        "orderId": "string (optional, <= 128 chars)",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "UserMedia": {
+      "collection": "userMedia",
+      "description": "Free-tier compressed JPEG profile picture stored as a Base64 data URI (<= 120 KB raw / 165 KB encoded). Eliminates need for paid Firebase Storage.",
+      "fields": {
+        "userId": "string (immutable, matches auth.uid)",
+        "contentType": "string (image/jpeg)",
+        "sizeBytes": "int (1..120000)",
+        "dataUri": "string (data:image/jpeg;base64,..., <= 165000 chars)",
+        "updatedAt": "timestamp (<= request.time)"
+      }
+    },
+    "MenuItemMedia": {
+      "collection": "menuItemMedia",
+      "description": "Free-tier compressed JPEG food image owned by the restaurant owner (<= 120 KB raw / 165 KB encoded). Eliminates need for paid Firebase Storage.",
+      "fields": {
+        "menuItemId": "string (immutable, matches doc ID)",
+        "restaurantId": "string (immutable, verified ownership)",
+        "ownerId": "string (immutable, matches restaurant ownerId)",
+        "contentType": "string (image/jpeg)",
+        "sizeBytes": "int (1..120000)",
+        "dataUri": "string (data:image/jpeg;base64,..., <= 165000 chars)",
+        "updatedAt": "timestamp (<= request.time)"
+      }
+    },
+    "RiderProfile": {
+      "collection": "riderProfiles",
+      "description": "Delivery rider online/offline availability and vehicle details (does not alter user role or auto-assign orders).",
+      "fields": {
+        "userId": "string (immutable, matches auth.uid)",
+        "available": "boolean",
+        "vehicleLabel": "string (optional, <= 100 chars)",
+        "phone": "string (optional, <= 30 chars)",
+        "updatedAt": "timestamp (<= request.time)"
+      }
+    },
+    "RestaurantApplication": {
+      "collection": "restaurantApplications",
+      "description": "Pending restaurant onboarding applications reviewed exclusively by administrators.",
+      "fields": {
+        "userId": "string (immutable, applicant auth.uid)",
+        "restaurantName": "string (1..120 chars)",
+        "category": "string (1..40 chars)",
+        "tagline": "string (<= 240 chars)",
+        "phone": "string (optional, <= 30 chars)",
+        "address": "string (optional, <= 260 chars)",
+        "etaMinutes": "int (optional, 1..180)",
+        "deliveryFeeCents": "int (optional, 0..50000)",
+        "status": "string enum: PENDING | APPROVED | REJECTED",
+        "reviewedBy": "string (optional, admin uid)",
+        "reviewedAt": "timestamp (optional)",
+        "reviewNote": "string (optional, <= 300 chars)",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "RiderApplication": {
+      "collection": "riderApplications",
+      "description": "Pending delivery rider onboarding applications reviewed exclusively by administrators.",
+      "fields": {
+        "userId": "string (immutable, applicant auth.uid)",
+        "fullName": "string (1..100 chars)",
+        "vehicleLabel": "string (1..100 chars)",
+        "phone": "string (optional, <= 30 chars)",
+        "city": "string (optional, <= 80 chars)",
+        "licenseNote": "string (optional, <= 240 chars)",
+        "status": "string enum: PENDING | APPROVED | REJECTED",
+        "reviewedBy": "string (optional, admin uid)",
+        "reviewedAt": "timestamp (optional)",
+        "reviewNote": "string (optional, <= 300 chars)",
+        "createdAt": "timestamp (immutable)",
+        "updatedAt": "timestamp"
+      }
+    },
+    "AdminAuditLog": {
+      "collection": "adminAuditLogs",
+      "description": "Immutable append-only audit trail for privileged administrator actions.",
+      "fields": {
+        "actorUid": "string (matches admin auth.uid)",
+        "action": "string (1..64 chars)",
+        "targetType": "string (1..40 chars)",
+        "targetId": "string (1..128 chars)",
+        "summary": "string (1..300 chars)",
+        "metadataNote": "string (optional, <= 300 chars)",
+        "createdAt": "timestamp (<= request.time)"
+      }
+    }
+  }
+}

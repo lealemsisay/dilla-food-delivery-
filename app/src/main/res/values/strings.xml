@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">SwiftDrop</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_parcel">Parcel</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_cart">Cart</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_favorite">Toggle favorite</string>
+    <string name="cd_search">Search restaurants and dishes</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_decrease_qty">Decrease quantity</string>
+    <string name="cd_increase_qty">Increase quantity</string>
+    <string name="cd_remove_item">Remove item</string>
+    <string name="cd_hero_delivery">Wood-fired pizza, herbs, espresso, and kraft delivery bag</string>
+    <string name="cd_featured_burger">Gourmet smash burger with fries and spicy dipping sauce</string>
+    <string name="cd_address_picker">Change delivery address</string>
+    <string name="promo_hint">Promo code (try WELCOME5 or FREEDEL)</string>
+    <string name="empty_cart_title">Your bag is empty</string>
+    <string name="empty_cart_body">Add dishes from local kitchens or book an express parcel courier to get started.</string>
+    <string name="empty_orders_title">No orders here yet</string>
+    <string name="empty_orders_body">Place a food order or schedule a parcel pickup and track it live step by step.</string>
+</resources>

@@ -1,0 +1,50 @@
+rules_version = '2';
+// OPTIONAL: Firebase Storage requires the paid Blaze plan.
+// SwiftDrop now stores compressed profile photos free in Firestore (`userMedia`) + local cache.
+// Keep this file only if you later upgrade to Blaze and enable Firebase Storage.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isImageUnder(maxBytes) {
+      return request.resource.size > 0 &&
+        request.resource.size <= maxBytes &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'lealemsisay6@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // User profile pictures (5 MB max, owner write only)
+    match /users/{userId}/profile/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isImageUnder(5 * 1024 * 1024);
+      allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Restaurant cover images (8 MB max, admin-only until owner role claims are configured)
+    match /restaurants/{restaurantId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write, delete: if isAdmin() && isImageUnder(8 * 1024 * 1024);
+    }
+
+    // Food / menu item images (8 MB max, admin-only until owner role claims are configured)
+    match /menuItems/{menuItemId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write, delete: if isAdmin() && isImageUnder(8 * 1024 * 1024);
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
